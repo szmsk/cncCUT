@@ -1,0 +1,38 @@
+{
+  "name": "cnccut-pro",
+  "version": "1.0.0",
+  "author": "Szymon Kloskowski",
+  "description": "cncCUT Pro — Desktop CAD/CAM for Eckert DIN Plasma Cutter",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "start": "electron .",
+    "test": "vitest run",
+    "pack": "electron-builder --dir"
+  },
+  "build": {
+    "appId": "pl.metalworks.cnccutpro",
+    "productName": "cncCUT Pro",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "dir"
+      ],
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
+    "vitest": "^5.1.2"
+  }
+}

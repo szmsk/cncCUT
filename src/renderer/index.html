@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;">
+  <title>cncCUT Pro — Eckert DIN</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP TOOLBAR (2 clean ribbon rows, never shrinks) -->
+    <header class="topbar" role="banner">
+      <div class="topbar-row topbar-primary">
+        <div class="brand-group">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v5l-2 3h4l-2 3v3" stroke="#22d3ee"/>
+              <circle cx="12" cy="18.5" r="2.5" stroke="#f59e0b"/>
+              <path d="M4 20h16" stroke="#64748b"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">cncCUT Pro</span>
+            <span class="brand-badge">Eckert DIN</span>
+          </div>
+          <span class="project-filename" id="project-filename" title="Nazwa bieżącego projektu">Przykładowa_płyta.ncp</span>
+        </div>
+
+        <div class="toolbar-sep" aria-hidden="true"></div>
+
+        <!-- FILE ACTIONS -->
+        <div class="toolbar-group" role="group" aria-label="Plik">
+          <button type="button" class="tb-btn" id="btn-new" title="Nowy projekt z płytą przykładową">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            <span>Nowy</span>
+          </button>
+          <button type="button" class="tb-btn" id="btn-open" title="Otwórz plik NCP / DXF (Ctrl+O)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            <span>Otwórz</span>
+          </button>
+          <button type="button" class="tb-btn" id="btn-add-parts" title="Dodaj detale (.NCP/.DXF) na bieżący arkusz (Ctrl+Shift+O)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Dodaj detal</span>
+          </button>
+          <button type="button" class="tb-btn tb-primary" id="btn-save" title="Zapisz kod Eckert NCP (Ctrl+S)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>Zapisz</span>
+          </button>
+          <button type="button" class="tb-btn" id="btn-save-as" title="Zapisz jako... (Ctrl+Shift+S)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+            <span>Zapisz jako</span>
+          </button>
+        </div>
+
+        <div class="toolbar-sep" aria-hidden="true"></div>
+
+        <!-- HISTORY -->
+        <div class="toolbar-group" role="group" aria-label="Historia zmian">
+          <button type="button" class="tb-btn tb-icon-only" id="btn-undo" title="Cofnij (Ctrl+Z)" disabled>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          </button>
+          <button type="button" class="tb-btn tb-icon-only" id="btn-redo" title="Ponów (Ctrl+Y)" disabled>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+          </button>
+        </div>
+
+        <div class="toolbar-spacer"></div>
+
+        <!-- FIT VIEW -->
+        <div class="toolbar-group view-toggles" role="group" aria-label="Widok">
+          <button type="button" class="tb-btn" id="btn-fit" title="Dopasuj widok do arkusza i detali (F / dwuklik)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span>Dopasuj</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-row topbar-tools">
+        <!-- INTERACTIVE CAD/CAM TOOLS -->
+        <div class="toolbar-group tool-selector" role="radiogroup" aria-label="Narzędzia robocze">
+          <button type="button" class="tb-btn tool-btn active" data-tool="select" title="Wybierz kontur lub detal (V)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 3l7 18 2.5-7.5L21 11z"/></svg>
+            <span>Wybierz</span>
+          </button>
+          <button type="button" class="tb-btn tool-btn" data-tool="move" title="Przesuń cały detal na arkuszu (M)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+            <span>Przesuń detal</span>
+          </button>
+          <button type="button" class="tb-btn tool-btn" data-tool="pierce" title="Kliknij kontur, aby ustawić punkt wpalenia (P)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            <span>Punkt wpalenia</span>
+          </button>
+          <button type="button" class="tb-btn tool-btn" data-tool="bridge" title="Kliknij kontur, aby dodać lub usunąć mostek (B)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="12" x2="9" y2="12"/><line x1="15" y1="12" x2="21" y2="12"/><path d="M9 9v6M15 9v6" stroke="#f59e0b"/></svg>
+            <span>Mostek</span>
+          </button>
+          <button type="button" class="tb-btn tool-btn" data-tool="chain" title="Połącz wpalenia w cięcie łańcuchowe (C)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Połącz wpalenia</span>
+          </button>
+          <button type="button" class="tb-btn tool-btn" data-tool="ruler" title="Pomiar odległości między dwoma punktami (R)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21.3 8.7l-6-6a1 1 0 0 0-1.4 0L2.7 13.9a1 1 0 0 0 0 1.4l6 6a1 1 0 0 0 1.4 0l11.2-11.2a1 1 0 0 0 0-1.4z"/><line x1="7.5" y1="10.5" x2="9.5" y2="12.5"/><line x1="10.5" y1="7.5" x2="12.5" y2="9.5"/><line x1="13.5" y1="4.5" x2="15.5" y2="6.5"/></svg>
+            <span>Linijka</span>
+          </button>
+        </div>
+
+        <div class="toolbar-sep" aria-hidden="true"></div>
+
+        <!-- CAM QUICK OPS -->
+        <div class="toolbar-group" role="group" aria-label="Operacje CAM">
+          <button type="button" class="tb-btn" id="btn-optimize" title="Optymalizuj kolejność cięcia (najpierw otwory, najkrótsze przejazdy)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>Optymalizuj</span>
+          </button>
+          <button type="button" class="tb-btn" id="btn-common-line" title="Zastosuj wspólne cięcie linii (Common Line Cut)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="9" height="14"/><rect x="12" y="5" width="9" height="14"/><line x1="12" y1="4" x2="12" y2="20" stroke="#22d3ee" stroke-width="2.2"/></svg>
+            <span>Wspólna linia</span>
+          </button>
+          <div class="safe-spacing-pill" id="safe-spacing-pill">
+            <button type="button" class="tb-btn safe-lock-btn active" id="btn-safe-lock" title="Włącz/wyłącz blokadę bezpiecznego odstępu od blachy i detali" aria-pressed="true">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <span>Bezpieczny odstęp</span>
+            </button>
+            <label class="tb-num-field" title="Bezpieczny odstęp od krawędzi blachy [mm]">
+              <span>Krawędź</span>
+              <input type="number" id="tb-safe-edge" class="num" min="0" max="1000" step="0.5" value="10">
+              <span>mm</span>
+            </label>
+            <label class="tb-num-field" title="Bezpieczny odstęp między detalami [mm]">
+              <span>Detale</span>
+              <input type="number" id="tb-safe-part" class="num" min="0" max="1000" step="0.5" value="8">
+              <span>mm</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar-left" aria-label="Parametry arkusza i lista konturów">
+        <div class="panel-tabs" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-left-tab="sheet">Arkusz</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-left-tab="nesting">Nesting</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-left-tab="contours">Kontury</button>
+        </div>
+
+        <!-- TAB 1: SHEET & PART NESTING -->
+        <div class="tab-pane active" id="left-tab-sheet">
+          <section class="panel-section">
+            <div class="section-header-row">
+              <h2 class="section-title">Aktualna blacha</h2>
+              <button type="button" class="ui-btn" id="btn-toggle-sheet-edit" aria-expanded="false">Zmień</button>
+            </div>
+            <div class="sheet-summary-card" id="sheet-summary-card">
+              <div class="sheet-summary-main num" id="sheet-summary-main">3000 × 1500 mm • ST37 (2 mm)</div>
+              <div class="sheet-summary-sub num" id="sheet-summary-sub">Krawędź: 10 mm • Detale: 8 mm</div>
+            </div>
+            <div class="sheet-params-form hidden" id="sheet-params-form">
+              <div class="field-row">
+                <label for="sheet-preset">Szablon arkusza</label>
+                <select id="sheet-preset">
+                  <option value="3000x1500_ST37_2">3000×1500 mm — ST37 (2 mm)</option>
+                  <option value="2500x1250_ST37_2">2500×1250 mm — ST37 (2 mm)</option>
+                  <option value="2000x1000_ST37_3">2000×1000 mm — ST37 (3 mm)</option>
+                  <option value="4000x2000_ST37_4">4000×2000 mm — ST37 (4 mm)</option>
+                  <option value="custom">Niestandardowy</option>
+                </select>
+              </div>
+              <div class="field-grid-2">
+                <div class="field-col">
+                  <label for="sheet-width">Szerokość [mm]</label>
+                  <input type="number" id="sheet-width" class="num" min="50" max="20000" step="10">
+                </div>
+                <div class="field-col">
+                  <label for="sheet-height">Wysokość [mm]</label>
+                  <input type="number" id="sheet-height" class="num" min="50" max="20000" step="10">
+                </div>
+                <div class="field-col">
+                  <label for="sheet-thickness">Grubość [mm]</label>
+                  <input type="number" id="sheet-thickness" class="num" min="0.5" max="200" step="0.5">
+                </div>
+                <div class="field-col">
+                  <label for="sheet-material">Materiał</label>
+                  <input type="text" id="sheet-material" list="material-list" maxlength="24">
+                  <datalist id="material-list">
+                    <option value="ST37"></option>
+                    <option value="S235JR"></option>
+                    <option value="S355"></option>
+                    <option value="INOX 304"></option>
+                    <option value="ALU"></option>
+                  </datalist>
+                </div>
+                <div class="field-col">
+                  <label for="sheet-margin">Od krawędzi blachy [mm]</label>
+                  <input type="number" id="sheet-margin" class="num" min="0" max="1000" step="0.5">
+                </div>
+                <div class="field-col">
+                  <label for="sheet-spacing">Między detalami [mm]</label>
+                  <input type="number" id="sheet-spacing" class="num" min="0" max="1000" step="0.5">
+                </div>
+                <div class="field-col full-span">
+                  <label class="inline-check-row" for="sheet-safe-lock">
+                    <input type="checkbox" id="sheet-safe-lock" checked>
+                    <span>Blokada kolizji i granic blachy</span>
+                  </label>
+                </div>
+                <div class="field-col full-span">
+                  <label class="inline-check-subtle" for="sheet-per-edge-toggle">
+                    <input type="checkbox" id="sheet-per-edge-toggle">
+                    <span>Osobne marginesy dla 4 krawędzi (L / P / D / G)</span>
+                  </label>
+                </div>
+                <div class="per-edge-grid full-span hidden" id="per-edge-margins-grid">
+                  <div class="field-col">
+                    <label for="sheet-margin-left">Lewa [mm]</label>
+                    <input type="number" id="sheet-margin-left" class="num" min="0" max="1000" step="0.5">
+                  </div>
+                  <div class="field-col">
+                    <label for="sheet-margin-right">Prawa [mm]</label>
+                    <input type="number" id="sheet-margin-right" class="num" min="0" max="1000" step="0.5">
+                  </div>
+                  <div class="field-col">
+                    <label for="sheet-margin-bottom">Dół [mm]</label>
+                    <input type="number" id="sheet-margin-bottom" class="num" min="0" max="1000" step="0.5">
+                  </div>
+                  <div class="field-col">
+                    <label for="sheet-margin-top">Góra [mm]</label>
+                    <input type="number" id="sheet-margin-top" class="num" min="0" max="1000" step="0.5">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <div class="section-header-row">
+              <h2 class="section-title">Transformacje detalu</h2>
+              <span class="mini-badge" id="active-part-label">Brak detalu</span>
+            </div>
+            <div class="btn-grid-2">
+              <button type="button" class="ui-btn" id="btn-rot-90" title="Obróć detal o +90°">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>
+                <span>Obróć +90°</span>
+              </button>
+              <button type="button" class="ui-btn" id="btn-rot-m90" title="Obróć detal o -90°">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 3 3 9 9 9"/></svg>
+                <span>Obróć -90°</span>
+              </button>
+              <button type="button" class="ui-btn" id="btn-mirror-x" title="Odbij lustrzanie poziomo (oś X)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2 2"/><polygon points="8 7 3 12 8 17"/><polygon points="16 7 21 12 16 17"/></svg>
+                <span>Odbij X</span>
+              </button>
+              <button type="button" class="ui-btn" id="btn-mirror-y" title="Odbij lustrzanie pionowo (oś Y)">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="12" x2="21" y2="12" stroke-dasharray="2 2"/><polygon points="7 8 12 3 17 8"/><polygon points="7 16 12 21 17 16"/></svg>
+                <span>Odbij Y</span>
+              </button>
+            </div>
+            <div class="inline-action-row">
+              <label for="part-rot-angle">Kąt [°]</label>
+              <input type="number" id="part-rot-angle" class="num" value="45" step="5">
+              <button type="button" class="ui-btn" id="btn-rot-custom">Obróć</button>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <h2 class="section-title">Szyk / Rozmieszczanie (Nesting)</h2>
+            <div class="field-grid-2">
+              <div class="field-col">
+                <label for="nest-cols">Kolumny (X)</label>
+                <input type="number" id="nest-cols" class="num" min="1" max="50" value="2">
+              </div>
+              <div class="field-col">
+                <label for="nest-rows">Wiersze (Y)</label>
+                <input type="number" id="nest-rows" class="num" min="1" max="50" value="2">
+              </div>
+              <div class="field-col">
+                <label for="nest-gap-x">Odstęp X [mm]</label>
+                <input type="number" id="nest-gap-x" class="num" min="0" max="500" step="1" value="10">
+              </div>
+              <div class="field-col">
+                <label for="nest-gap-y">Odstęp Y [mm]</label>
+                <input type="number" id="nest-gap-y" class="num" min="0" max="500" step="1" value="10">
+              </div>
+            </div>
+            <div class="btn-grid-2">
+              <button type="button" class="ui-btn ui-btn-accent" id="btn-array-nest">Rozmieść szyk</button>
+              <button type="button" class="ui-btn" id="btn-auto-pack" title="Ułóż wszystkie detale na arkuszu z bezpiecznym odstępem">Ułóż na arkuszu</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 2: MULTI-PART AUTO-NESTING -->
+        <div class="tab-pane" id="left-tab-nesting">
+          <section class="panel-section">
+            <div class="section-header-row">
+              <h2 class="section-title">Detale na arkuszu</h2>
+              <span class="mini-badge num" id="part-lib-count">0 szt.</span>
+            </div>
+            <div class="btn-grid-2">
+              <button type="button" class="ui-btn ui-btn-accent" id="btn-nest-add-files" title="Dodaj kolejne pliki .NCP / .DXF na arkusz">+ Dodaj detale</button>
+              <button type="button" class="ui-btn" id="btn-nest-clear" title="Wyczyść wszystkie detale z listy">Wyczyść listę</button>
+            </div>
+            <div class="part-lib-list" id="part-lib-list" aria-label="Lista detali i ilości sztuk"></div>
+          </section>
+
+          <section class="panel-section">
+            <h2 class="section-title">Automatyczny Nesting</h2>
+            <div class="field-grid-2">
+              <div class="field-col">
+                <label for="auto-nest-rot">Obrót detali</label>
+                <select id="auto-nest-rot">
+                  <option value="90">Auto 0° / 90°</option>
+                  <option value="180" selected>Pełny 0°/90°/180°/270°</option>
+                  <option value="none">Bez obrotu (0°)</option>
+                </select>
+              </div>
+              <div class="field-col">
+                <label for="auto-nest-dir">Kierunek układania</label>
+                <select id="auto-nest-dir">
+                  <option value="auto" selected>Najlepszy (Auto)</option>
+                  <option value="x">Od lewej (resztka P)</option>
+                  <option value="y">Od dołu (resztka G)</option>
+                </select>
+              </div>
+              <div class="field-col full-span">
+                <label class="inline-check-subtle" for="auto-nest-tighten">
+                  <input type="checkbox" id="auto-nest-tighten" checked>
+                  <span>Dociśnij kształty (L-kształty / okręgi)</span>
+                </label>
+              </div>
+            </div>
+            <button type="button" class="ui-btn ui-btn-emerald full-width" id="btn-run-auto-nest">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+              <span>Ułóż najwydajniej (Auto-Nesting)</span>
+            </button>
+            <div class="nesting-report-card hidden" id="nesting-report-card"></div>
+          </section>
+        </div>
+
+        <!-- TAB 3: CONTOURS & BATCH HOLE RESIZE -->
+        <div class="tab-pane" id="left-tab-contours">
+          <div class="contour-filter-bar">
+            <select id="contour-filter" aria-label="Filtr konturów">
+              <option value="all">Wszystkie kontury</option>
+              <option value="holes">Tylko otwory</option>
+              <option value="outers">Tylko zewnętrzne</option>
+            </select>
+            <span class="mini-badge num" id="contour-count-badge">0</span>
+          </div>
+
+          <div class="contour-list" id="contour-list" role="listbox" aria-label="Lista konturów i otworów"></div>
+
+          <section class="panel-section batch-hole-section">
+            <h2 class="section-title">Grupowa zmiana średnicy otworów</h2>
+            <div class="field-grid-2">
+              <div class="field-col">
+                <label for="batch-target-dia">Ø docelowa [mm]</label>
+                <div class="input-with-btn">
+                  <input type="number" id="batch-target-dia" class="num" min="0.5" step="0.1" value="12">
+                  <button type="button" class="mini-icon-btn" id="btn-pick-selected-dia" title="Pobierz Ø zaznaczonego otworu">Ø</button>
+                </div>
+              </div>
+              <div class="field-col">
+                <label for="batch-new-dia">Nowa Ø [mm]</label>
+                <input type="number" id="batch-new-dia" class="num" min="0.5" step="0.1" value="14">
+              </div>
+              <div class="field-col">
+                <label for="batch-tol">Tolerancja [mm]</label>
+                <input type="number" id="batch-tol" class="num" min="0.01" max="5" step="0.05" value="0.15">
+              </div>
+              <div class="field-col align-end">
+                <button type="button" class="ui-btn ui-btn-accent full-width" id="btn-batch-resize">Zmień pasujące</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- CENTER VIEWPORT + BOTTOM DRAWER -->
+      <div class="center-column">
+        <main class="viewport-wrap" id="viewport-wrap">
+          <canvas id="cad-canvas" tabindex="0" aria-label="Obszar roboczy CAD/CAM"></canvas>
+
+          <div class="viewport-hud-stack">
+            <div class="ruler-readout hidden" id="ruler-readout"></div>
+          </div>
+
+          <div class="chain-pending-bar hidden" id="chain-pending-bar">
+            <span id="chain-pending-text">Wybrano do łańcucha: 0 konturów</span>
+            <button type="button" class="ui-btn ui-btn-accent" id="btn-finish-chain">Utwórz łańcuch</button>
+            <button type="button" class="ui-btn" id="btn-cancel-chain">Anuluj</button>
+          </div>
+
+          <div class="drop-overlay hidden" id="drop-overlay">
+            <div class="drop-box">
+              <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#22d3ee" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <p>Upuść plik <strong>.NCP</strong> lub <strong>.DXF</strong> (wiele plików lub z <code>Shift</code> doda je na arkusz)</p>
+            </div>
+          </div>
+        </main>
+
+        <!-- BOTTOM COLLAPSIBLE DRAWER -->
+        <section class="bottom-drawer collapsed" id="bottom-drawer" aria-label="Symulacja i podgląd kodu Eckert DIN">
+          <div class="drawer-header">
+            <button type="button" class="drawer-toggle-btn" id="btn-toggle-drawer" aria-expanded="false" title="Symulacja cięcia i podgląd kodu Eckert DIN (.NCP)">
+              <svg class="chevron-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              <span>Symulacja i kod .NCP</span>
+            </button>
+
+            <div class="sim-controls-inline">
+              <button type="button" class="ui-btn ui-btn-emerald" id="btn-sim-play" title="Odtwórz / Pauza symulacji">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span id="sim-play-label">Symuluj</span>
+              </button>
+              <button type="button" class="ui-btn" id="btn-sim-reset" title="Resetuj symulację">Reset</button>
+              <label class="sim-speed-wrap" for="sim-speed">
+                <span>Prędkość:</span>
+                <select id="sim-speed" class="num">
+                  <option value="1">1×</option>
+                  <option value="2">2×</option>
+                  <option value="5" selected>5×</option>
+                  <option value="10">10×</option>
+                  <option value="25">25×</option>
+                  <option value="60">60×</option>
+                </select>
+              </label>
+              <input type="range" id="sim-scrubber" class="sim-scrubber" min="0" max="1000" value="0" aria-label="Oś czasu symulacji">
+              <span class="sim-time-readout num" id="sim-time-readout">0.0 / 0.0 s</span>
+            </div>
+
+            <div class="drawer-code-actions">
+              <span class="mini-badge num" id="ncp-lines-count">0 linii</span>
+              <button type="button" class="ui-btn" id="btn-copy-ncp" title="Kopiuj wygenerowany kod NCP do schowka">Kopiuj .NCP</button>
+            </div>
+          </div>
+
+          <div class="drawer-body" id="drawer-body">
+            <div class="ncp-viewer" id="ncp-viewer" tabindex="0" aria-label="Podgląd kodu G-code Eckert DIN"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT INSPECTOR -->
+      <aside class="sidebar-right" id="inspector-panel" aria-label="Inspektor wybranego konturu">
+        <div class="inspector-header">
+          <h2 class="section-title">Inspektor konturu</h2>
+          <span class="mini-badge" id="insp-type-badge">Brak wyboru</span>
+        </div>
+
+        <div class="inspector-empty" id="inspector-empty">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="4"/></svg>
+          <p>Kliknij kontur lub otwór na arkuszu albo na liście konturów, aby edytować geometrię, wpalenia, mostki i kompensację.</p>
+        </div>
+
+        <div class="inspector-content hidden" id="inspector-content">
+          <!-- LEAD-IN -->
+          <section class="panel-section">
+            <h3 class="subsection-title">Wejście (Lead-In)</h3>
+            <div class="field-grid-2">
+              <div class="field-col full-span">
+                <label for="insp-leadin-type">Typ wejścia</label>
+                <select id="insp-leadin-type">
+                  <option value="linear">Liniowe</option>
+                  <option value="arc">Łukowe</option>
+                  <option value="none">Brak</option>
+                </select>
+              </div>
+              <div class="field-col" id="wrap-leadin-len">
+                <label for="insp-leadin-len">Długość [mm]</label>
+                <input type="number" id="insp-leadin-len" class="num" min="0" max="100" step="0.5">
+              </div>
+              <div class="field-col" id="wrap-leadin-angle">
+                <label for="insp-leadin-angle">Kąt [°]</label>
+                <input type="number" id="insp-leadin-angle" class="num" min="0" max="180" step="5">
+              </div>
+              <div class="field-col" id="wrap-leadin-radius">
+                <label for="insp-leadin-radius">Promień R [mm]</label>
+                <input type="number" id="insp-leadin-radius" class="num" min="0" max="100" step="0.5">
+              </div>
+              <div class="field-col" id="wrap-leadin-overcut">
+                <label for="insp-leadin-overcut">Przecięcie [mm]</label>
+                <input type="number" id="insp-leadin-overcut" class="num" min="0" max="50" step="0.5">
+              </div>
+            </div>
+            <div class="btn-grid-2">
+              <button type="button" class="ui-btn ui-btn-accent" id="btn-apply-leadin-outers" title="Zastosuj wejście do wszystkich konturów zewnętrznych (kształtów elementów)">Kontur</button>
+              <button type="button" class="ui-btn" id="btn-apply-leadin-holes" title="Zastosuj wejście do wszystkich otworów">Otwory</button>
+            </div>
+          </section>
+
+          <!-- LEAD-OUT -->
+          <section class="panel-section">
+            <h3 class="subsection-title">Wyjście (Lead-Out)</h3>
+            <div class="field-grid-2">
+              <div class="field-col full-span">
+                <label for="insp-leadout-type">Typ wyjścia</label>
+                <select id="insp-leadout-type">
+                  <option value="linear">Liniowe</option>
+                  <option value="arc">Łukowe</option>
+                  <option value="none">Brak</option>
+                </select>
+              </div>
+              <div class="field-col" id="wrap-leadout-len">
+                <label for="insp-leadout-len">Długość [mm]</label>
+                <input type="number" id="insp-leadout-len" class="num" min="0" max="100" step="0.5">
+              </div>
+              <div class="field-col" id="wrap-leadout-angle">
+                <label for="insp-leadout-angle">Kąt [°]</label>
+                <input type="number" id="insp-leadout-angle" class="num" min="0" max="180" step="5">
+              </div>
+              <div class="field-col" id="wrap-leadout-radius">
+                <label for="insp-leadout-radius">Promień R [mm]</label>
+                <input type="number" id="insp-leadout-radius" class="num" min="0" max="100" step="0.5">
+              </div>
+            </div>
+            <div class="btn-grid-2">
+              <button type="button" class="ui-btn ui-btn-accent" id="btn-apply-leadout-outers" title="Zastosuj wyjście do wszystkich konturów zewnętrznych (kształtów elementów)">Kontur</button>
+              <button type="button" class="ui-btn" id="btn-apply-leadout-holes" title="Zastosuj wyjście do wszystkich otworów">Otwory</button>
+            </div>
+          </section>
+
+          <!-- IDENTITY -->
+          <section class="panel-section">
+            <div class="inline-between">
+              <strong id="insp-name" class="insp-name-text">Kontur</strong>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="insp-enabled" checked>
+                <span>Aktywny</span>
+              </label>
+            </div>
+            <div class="insp-meta-row num" id="insp-meta-summary"></div>
+          </section>
+
+          <!-- HOLE DIAMETER (VISIBLE ONLY FOR CIRCLES) -->
+          <section class="panel-section hidden" id="insp-hole-block">
+            <h3 class="subsection-title">Średnica otworu</h3>
+            <div class="inline-action-row">
+              <label for="insp-hole-dia">Ø [mm]</label>
+              <input type="number" id="insp-hole-dia" class="num" min="0.5" step="0.1">
+              <button type="button" class="ui-btn ui-btn-accent" id="btn-resize-hole">Zastosuj</button>
+            </div>
+          </section>
+
+          <!-- POSITION / MOVE -->
+          <section class="panel-section">
+            <h3 class="subsection-title">Przesunięcie</h3>
+            <div class="field-grid-2">
+              <div class="field-col">
+                <label for="insp-move-dx">ΔX [mm]</label>
+                <input type="number" id="insp-move-dx" class="num" step="1" value="10">
+              </div>
+              <div class="field-col">
+                <label for="insp-move-dy">ΔY [mm]</label>
+                <input type="number" id="insp-move-dy" class="num" step="1" value="0">
+              </div>
+            </div>
+            <div class="btn-grid-2">
+              <button type="button" class="ui-btn" id="btn-move-contour">Przesuń kontur</button>
+              <button type="button" class="ui-btn" id="btn-move-part">Przesuń detal</button>
+            </div>
+          </section>
+
+          <!-- CUTTING PARAMS -->
+          <section class="panel-section">
+            <h3 class="subsection-title">Parametry cięcia</h3>
+            <div class="field-grid-2">
+              <div class="field-col">
+                <label>Kierunek</label>
+                <button type="button" class="ui-btn" id="btn-reverse-dir">
+                  <span id="insp-dir-label">CCW (G3)</span>
+                  <span class="muted-hint">⇄</span>
+                </button>
+              </div>
+              <div class="field-col">
+                <label for="insp-kerf">Kompensacja</label>
+                <select id="insp-kerf">
+                  <option value="G41">G41 (Lewa)</option>
+                  <option value="G42">G42 (Prawa)</option>
+                  <option value="G40">G40 (Wyłączona)</option>
+                </select>
+              </div>
+              <div class="field-col full-span">
+                <label for="insp-contour-side">Strona konturu</label>
+                <select id="insp-contour-side">
+                  <option value="outer">Zewnętrzny (kontur)</option>
+                  <option value="hole">Wewnętrzny (otwór)</option>
+                </select>
+              </div>
+              <div class="field-col full-span">
+                <label for="insp-feed-ovr">FEEDOVR [%] (posuw konturu)</label>
+                <input type="number" id="insp-feed-ovr" class="num" min="10" max="200" step="5" value="100">
+              </div>
+            </div>
+          </section>
+
+          <!-- MICRO-JOINT BRIDGES (SHOWN ONLY WHEN BRIDGES EXIST) -->
+          <section class="panel-section hidden" id="insp-bridges-section">
+            <h3 class="subsection-title">Mostki (mikro-złącza)</h3>
+            <div class="field-grid-2">
+              <div class="field-col">
+                <label for="insp-bridge-mode">Tryb auto</label>
+                <select id="insp-bridge-mode">
+                  <option value="count">Wg liczby</option>
+                  <option value="spacing">Wg rozstawu [mm]</option>
+                </select>
+              </div>
+              <div class="field-col">
+                <label for="insp-bridge-val" id="insp-bridge-val-label">Liczba mostków</label>
+                <input type="number" id="insp-bridge-val" class="num" min="1" step="1" value="2">
+              </div>
+              <div class="field-col full-span">
+                <label for="insp-bridge-width">Szerokość mostka [mm]</label>
+                <input type="number" id="insp-bridge-width" class="num" min="0.5" max="30" step="0.5" value="3">
+              </div>
+            </div>
+            <div class="btn-grid-2">
+              <button type="button" class="ui-btn" id="btn-auto-bridges">Auto-mostki</button>
+              <button type="button" class="ui-btn" id="btn-clear-bridges">Wyczyść</button>
+            </div>
+            <div class="bridge-list" id="insp-bridge-list"></div>
+          </section>
+
+          <!-- CHAIN CUTTING (SHOWN ONLY WHEN CONTOUR IS IN A CHAIN) -->
+          <section class="panel-section hidden" id="insp-chain-section">
+            <h3 class="subsection-title">Cięcie łańcuchowe</h3>
+            <p class="chain-status-text" id="insp-chain-status">Kontur nie należy do łańcucha.</p>
+            <div class="btn-grid-2">
+              <button type="button" class="ui-btn" id="btn-unlink-chain" disabled>Odepnij kontur</button>
+              <button type="button" class="ui-btn ui-btn-danger" id="btn-remove-chain" disabled>Usuń łańcuch</button>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <button type="button" class="ui-btn ui-btn-danger full-width" id="btn-delete-contour">Usuń zaznaczony kontur</button>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <!-- STATUS BAR -->
+    <footer class="statusbar" role="status">
+      <div class="status-left num">
+        <span id="status-coords">X: 0.00 mm &nbsp; Y: 0.00 mm</span>
+        <span class="status-sep">|</span>
+        <span id="status-zoom">100%</span>
+      </div>
+      <div class="status-center num" id="status-stats">
+        <span>Cięcie: <strong>0.00 m</strong></span>
+        <span>G0: <strong>0.00 m</strong></span>
+        <span>Wpalenia: <strong>0</strong></span>
+        <span>Otwory: <strong>0</strong></span>
+        <span>Zewn.: <strong>0</strong></span>
+        <span>Czas: <strong>0 s</strong></span>
+        <span>Arkusz: <strong>0.0%</strong></span>
+      </div>
+      <div class="status-right">
+        <span class="bounds-pill ok" id="status-bounds-pill">Mieści się na arkuszu</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- HIDDEN BROWSER FALLBACK INPUTS -->
+  <input type="file" id="fallback-file-input" accept=".ncp,.dxf,.nc,.cnc" hidden>
+  <input type="file" id="fallback-add-parts-input" accept=".ncp,.dxf,.nc,.cnc" multiple hidden>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- ABOUT MODAL -->
+  <div class="modal-backdrop hidden" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="about-title">cncCUT Pro — Eckert DIN</h2>
+        <button type="button" class="mini-icon-btn" id="btn-close-about" aria-label="Zamknij">×</button>
+      </div>
+      <div class="modal-body">
+        <p>Przemysłowy system CAD/CAM do przygotowania programów cięcia plazmowego dla sterowników <strong>Eckert DIN</strong>.</p>
+        <p><strong>Autor programu:</strong> Szymon Kloskowski</p>
+        <ul>
+          <li>Obsługa formatów: <code>.NCP</code> (Eckert DIN) oraz <code>.DXF</code></li>
+          <li>Edycja otworów (pojedynczo i grupowo), punktów wpalenia, wejść/wyjść, mostków oraz cięcia łańcuchowego</li>
+          <li>Symulacja palnika plazmowego i podgląd kodu G-code w czasie rzeczywistym</li>
+        </ul>
+        <p class="muted-hint">Skróty: <code>V</code> Wybierz, <code>M</code> Przesuń, <code>P</code> Wpalenie, <code>B</code> Mostek, <code>C</code> Łańcuch, <code>R</code> Linijka, <code>F</code> Dopasuj widok, <code>Delete</code> Usuń kontur.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="ui-btn ui-btn-accent" id="btn-ok-about">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
